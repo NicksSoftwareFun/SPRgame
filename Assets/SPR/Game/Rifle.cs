@@ -39,6 +39,13 @@ namespace SPR.Game
         // ---------------------------------------------------------------- aim, sway, recoil
         public float BaseYaw, BasePitch;
         public bool BreathHold, LoadedIntoBipod;
+        /// <summary>Sway multiplier from the current support (bipod 1.0 ... tripod standing ~1.9).</summary>
+        public float SupportSway = 1f;
+        /// <summary>Extra sway from exertion (climbing between decks); decays back to 0.</summary>
+        public float Exertion;
+        public ShootingPosition Position { get; private set; }
+        GameObject[] _bipodLegs;
+        Transform _supportVisual;
         float _swayT, _breathHeld, _breathFactor = 1f;
         float _recoilPitch, _recoilYaw, _recoilVel;
 
@@ -121,8 +128,11 @@ namespace SPR.Game
             Prim.Box("Bolt handle", t, new Vector3(0.03f, BoreHeight, -0.25f), new Vector3(0.04f, 0.01f, 0.01f), steel);
 
             // Bipod: pivot is the rifle origin, legs to the ground 0.2 m below.
-            Prim.Box("Bipod leg L", t, new Vector3(-0.05f, -0.1f, 0.02f), new Vector3(0.015f, 0.21f, 0.015f), black, Quaternion.Euler(10f, 0, -14f));
-            Prim.Box("Bipod leg R", t, new Vector3(0.05f, -0.1f, 0.02f), new Vector3(0.015f, 0.21f, 0.015f), black, Quaternion.Euler(10f, 0, 14f));
+            _bipodLegs = new[]
+            {
+                Prim.Box("Bipod leg L", t, new Vector3(-0.05f, -0.1f, 0.02f), new Vector3(0.015f, 0.21f, 0.015f), black, Quaternion.Euler(10f, 0, -14f)),
+                Prim.Box("Bipod leg R", t, new Vector3(0.05f, -0.1f, 0.02f), new Vector3(0.015f, 0.21f, 0.015f), black, Quaternion.Euler(10f, 0, 14f)),
+            };
 
             // Scope: 34 mm tube, 56 mm objective, turrets.
             float axisY = BoreHeight + SightHeight;
@@ -153,11 +163,46 @@ namespace SPR.Game
             d.Rifle = this;
         }
 
+        // ---------------------------------------------------------------- positions
+        /// <summary>Set the rifle up at a shooting position, pointed downrange at roughly 300 m.</summary>
+        public void SetPosition(ShootingPosition p, float exertion)
+        {
+            Position = p;
+            transform.position = p.Pivot;
+            BaseYaw = 0f;
+            BasePitch = Mathf.Atan2(0.8f - p.Pivot.y, 300f) * Mathf.Rad2Deg;
+            SupportSway = p.Sway;
+            Exertion = Mathf.Max(Exertion, exertion);
+            _recoilPitch = _recoilVel = _recoilYaw = 0f;
+
+            bool bipod = p.Support == SupportType.BipodGround || p.Support == SupportType.BipodTable;
+            foreach (var leg in _bipodLegs) leg.SetActive(bipod);
+            if (_supportVisual) Destroy(_supportVisual.gameObject);
+            _supportVisual = new GameObject("Support").transform;
+            _supportVisual.position = p.Pivot;
+            if (p.Support == SupportType.Tripod)
+            {
+                // Head and three legs down to the floor; the tripod stays put while the rifle pans on it.
+                Color c = new Color(0.1f, 0.1f, 0.1f);
+                Prim.Box("Tripod head", _supportVisual, new Vector3(0, -0.04f, 0), new Vector3(0.07f, 0.06f, 0.09f), c);
+                float h = p.Pivot.y - p.FloorY - 0.07f;
+                for (int i = 0; i < 3; i++)
+                {
+                    float a = (i * 120f + 60f) * Mathf.Deg2Rad;
+                    Vector3 foot = new Vector3(Mathf.Sin(a) * h * 0.38f, -0.07f - h, Mathf.Cos(a) * h * 0.38f);
+                    Vector3 top = new Vector3(0, -0.07f, 0);
+                    Vector3 mid = (foot + top) * 0.5f;
+                    var leg = Prim.Box("Tripod leg", _supportVisual, mid, new Vector3(0.025f, (foot - top).magnitude, 0.025f), c);
+                    leg.transform.localRotation = Quaternion.FromToRotation(Vector3.up, top - foot);
+                }
+            }
+        }
+
         // ---------------------------------------------------------------- controls
         public void Drag(float yawDeg, float pitchDeg)
         {
             BaseYaw = Mathf.Clamp(BaseYaw + yawDeg, -40f, 40f);
-            BasePitch = Mathf.Clamp(BasePitch + pitchDeg, -8f, 12f);
+            BasePitch = Mathf.Clamp(BasePitch + pitchDeg, -15f, 12f);
         }
 
         public void Adjust(DialKind kind, int notches)
@@ -214,8 +259,10 @@ namespace SPR.Game
             float target = !BreathHold ? 1f : _breathHeld < 5f ? 0.15f : Mathf.Lerp(0.15f, 1.8f, (_breathHeld - 5f) / 4f);
             _breathFactor = Mathf.Lerp(_breathFactor, target, 1f - Mathf.Exp(-3f * dt));
             _swayT += dt;
-            float swayPitch = _breathFactor * (0.022f * Mathf.Sin(_swayT * 2f * Mathf.PI / 4.2f) + 0.006f * Mathf.Sin(_swayT * 7.1f));
-            float swayYaw = _breathFactor * (0.010f * Mathf.Sin(_swayT * 2f * Mathf.PI / 5.3f + 1f) + 0.004f * Mathf.Sin(_swayT * 5.3f));
+            Exertion = Mathf.MoveTowards(Exertion, 0f, dt / 12f);  // heart rate settles over ~12 s
+            float swayMul = _breathFactor * SupportSway * (1f + 2f * Exertion);
+            float swayPitch = swayMul * (0.022f * Mathf.Sin(_swayT * 2f * Mathf.PI / 4.2f) + 0.006f * Mathf.Sin(_swayT * 7.1f));
+            float swayYaw = swayMul * (0.010f * Mathf.Sin(_swayT * 2f * Mathf.PI / 5.3f + 1f) + 0.004f * Mathf.Sin(_swayT * 5.3f));
 
             // Recoil: a kick that springs back to the natural point of aim.
             _recoilVel += (-90f * _recoilPitch - 14f * _recoilVel) * dt;
@@ -281,6 +328,7 @@ namespace SPR.Game
             if (DrawTracers) round.Tracer = MakeTracer(muzzle);
             _rounds.Add(round);
 
+            if (SoundSystem.Instance) SoundSystem.Instance.Emit(SoundSystem.Kind.MuzzleReport, muzzle, 1f, p.RecoilDeg < 0.5f ? 1.25f : 1f);
             float kick = p.RecoilDeg * (LoadedIntoBipod ? 0.5f : 1f);
             _recoilVel += kick * 14f;
             _recoilYaw += Random.Range(-0.25f, 0.25f) * kick;
@@ -346,6 +394,15 @@ namespace SPR.Game
             var steel = hit.collider.GetComponentInParent<SteelTarget>();
             ImpactPuff.Spawn(hit.point, steel != null);
             if (steel != null) steel.Strike(dir, energy);
+            var snd = SoundSystem.Instance;
+            if (snd)
+            {
+                // The ring (or thud) leaves the target now and reaches the shooter at the speed of sound.
+                snd.Emit(steel != null ? SoundSystem.Kind.SteelRing : SoundSystem.Kind.DirtImpact, hit.point, steel != null ? 1f : 0.5f,
+                         steel != null ? Random.Range(0.9f, 1.1f) : 1f);
+                // The bullet's crack arrives at things near the target before the report does (listeners only).
+                snd.Emit(SoundSystem.Kind.SupersonicCrack, hit.point, 0.6f, 1f, playerHears: false);
+            }
 
             // Where the round landed relative to where the reticle was pointing when the shot broke.
             Vector3 d = hit.point - r.AimOrigin;

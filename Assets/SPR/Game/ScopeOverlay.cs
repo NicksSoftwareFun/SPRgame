@@ -31,6 +31,30 @@ namespace SPR.Game
                 else DrawRect(w * 0.5f - 1.5f, h * 0.5f - 1.5f, 3f, 3f, new Color(1f, 1f, 1f, 0.6f));
             }
 
+            if (Shooter.Moving)
+            {
+                float k = Shooter.MoveProgress;
+                float alpha = Mathf.Clamp01(Mathf.Min(k, 1f - k) * 6f);
+                if (Event.current.type == EventType.Repaint) DrawRect(0, 0, w, h, new Color(0, 0, 0, alpha));
+                var target = Shooter.Positions[Shooter.MoveTarget];
+                Shadowed(new Rect(w * 0.5f - 400f, h * 0.5f - 20f, 800f, 40f), $"Moving to {target.Name} (deck {target.Level})...", _center);
+                return;
+            }
+
+            if (Shooter.MenuOpen)
+            {
+                if (Event.current.type == EventType.Repaint) DrawRect(w * 0.5f - 330f, h * 0.5f - 200f, 660f, 400f, new Color(0, 0, 0, 0.75f));
+                var sb = new System.Text.StringBuilder("<b>SHOOTING POSITIONS</b>   (number key to move, M or Esc to close)\n\n");
+                for (int i = 0; i < Shooter.Positions.Count && i < 10; i++)
+                {
+                    var p = Shooter.Positions[i];
+                    string here = i == Shooter.PositionIndex ? "  <b>(you are here)</b>" : "";
+                    sb.Append($"<b>{(i + 1) % 10}</b>   Deck {p.Level}   {p.Name}  - {p.SupportLabel()}{here}\n");
+                }
+                Shadowed(new Rect(w * 0.5f - 310f, h * 0.5f - 185f, 620f, 380f), sb.ToString(), _small);
+                return;
+            }
+
             if (!Shooter.OnGlass && Shooter.LookedDial != null)
                 Shadowed(new Rect(w * 0.5f - 300f, h * 0.5f + 20f, 600f, 30f), Rifle.DialLabel(Shooter.LookedDial.Kind) +
                          (Shooter.LookedDial.Kind == DialKind.Elevation || Shooter.LookedDial.Kind == DialKind.Windage ? "   [Z = set zero]" : ""), _center);
@@ -43,12 +67,12 @@ namespace SPR.Game
             if (Shooter.ShowHelp)
             {
                 string help =
-                    "<b>RANGE DAY</b>  " + Rifle.Current.Name + "\n" +
+                    "<b>RANGE DAY</b>  " + Rifle.Current.Name + (Rifle.Position != null ? "   |   " + Rifle.Position.Name : "") + "\n" +
                     "Mouse: look    <b>Hold RMB</b>: move the rifle (bring the scope to your eye)\n" +
                     "<b>W</b> look over the scope   <b>A/D</b> lean left/right   <b>S</b> come off the rifle\n" +
                     "Look at a turret / parallax knob / magnification ring and <b>scroll</b> to adjust. <b>Z</b> on a turret = set zero\n" +
                     "<b>LMB</b> fire   <b>F</b> cycle bolt   <b>Space</b> breath hold   <b>Q</b> load the bipod   <b>Shift</b> fine aim\n" +
-                    "<b>B</b> laser rangefinder   <b>T</b> bullet trace   <b>1-4</b> rifle/ammo   <b>G</b> debug   <b>H</b> hide help   <b>Esc</b> free cursor";
+                    "<b>M</b> shooting positions   <b>B</b> laser rangefinder   <b>T</b> bullet trace   <b>1-4</b> rifle/ammo   <b>G</b> debug   <b>H</b> hide help   <b>Esc</b> free cursor";
                 Shadowed(new Rect(16f, 12f, 900f, 140f), help, _small);
             }
 

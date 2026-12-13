@@ -16,6 +16,18 @@ hits while the world around you reacts to every shot.
 5. **File > New Scene**, pick **Basic Outdoors (HDRP)**, and save it (e.g. `Assets/Scenes/RangeDay.unity`).
 6. Menu **SPR > Add Range Day To Open Scene**, save, and press **Play**. Click in the Game view to capture the mouse.
 
+### The range
+
+- **Shooting tower:** three decks of shipping containers. Press **M** to pick from 10 positions: prone in the
+  centre lane, the stepped barricade, a table, prone inside a ground container, the deck-2 bays (table, tripod,
+  ladder barricade, prone at the edge), the deck-3 firing port, and prone on the roof. Moving takes time (longer
+  to climb), and you arrive breathing hard, so the scope moves more for a few seconds.
+- **Steel from 100 to 1,100 yd:** circles, plates and IPSC silhouettes in the open, a know-your-limits rack at
+  300 yd, steel in and on vehicles (driver's seat behind a windshield, hood, truck bed, door, van windows, a
+  wreck's roof), and an IPSC in the shadows of a container shed at 420 yd. Vehicle bodies stop bullets.
+- **Sound travels at the speed of sound** (about 340 m/s): you hear a 1,000 yd steel hit about 2.7 s after
+  the bullet arrives. Targets downrange get the shot's report the same way, which is the hook for NPC reactions later.
+
 ### Controls
 
 | Input | Action |
@@ -31,7 +43,8 @@ hits while the world around you reacts to every shot.
 | Space (hold) | Breath hold. Steadier for about 5 seconds, then worse |
 | Q (hold) | Load into the bipod (less muzzle jump, easier to spot your hit) |
 | Shift (hold) | Fine movement |
-| B | Laser rangefinder (where you're looking) |
+| M | Shooting positions menu (then press 1-9, 0) |
+| B | Laser rangefinder (where you're looking), in yards and metres |
 | 1 / 2 / 3 / 4 | HIT Pro 6.5 CM / Mk 12 / MRGG-A 6.5 CM / MRGG-A 7.62 |
 | T | Bullet trace on/off |
 | G | Debug readout (true wind, eye box) |

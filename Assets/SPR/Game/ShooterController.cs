@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,6 +18,7 @@ namespace SPR.Game
     {
         public Rifle Rifle;
         public Camera Cam;
+        public List<ShootingPosition> Positions = new List<ShootingPosition>();
 
         [Header("Feel")]
         public float LookSensitivity = 0.08f;   // degrees per mouse count
@@ -45,6 +47,13 @@ namespace SPR.Game
         public float MessageTime { get; private set; }
         public string LastShot { get; private set; }
         public Vector3 EyeWorld { get; private set; }
+        public bool MenuOpen { get; private set; }
+        public bool Moving => _moveTarget >= 0;
+        public float MoveProgress => Moving ? 1f - Mathf.Clamp01((_moveUntil - Time.time) / _moveDuration) : 0f;
+        public int PositionIndex { get; private set; }
+        public int MoveTarget => _moveTarget;
+        int _moveTarget = -1;
+        float _moveUntil, _moveDuration = 1f;
 
         void Start()
         {
@@ -53,6 +62,7 @@ namespace SPR.Game
             _headYaw = Rifle.BaseYaw;
             _headPitch = Rifle.BasePitch;
             Rifle.OnShotResolved += OnShot;
+            if (Positions.Count > 0) ArriveAt(0, 0f);
             Cam.nearClipPlane = 0.01f;
             Cam.farClipPlane = 5000f;
             LockCursor(true);
@@ -77,6 +87,34 @@ namespace SPR.Game
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
             float dt = Time.deltaTime;
+
+            // ---- moving between positions: screen fades, controls are locked
+            if (Moving)
+            {
+                if (Time.time >= _moveUntil)
+                {
+                    var from = Positions[PositionIndex];
+                    int to = _moveTarget;
+                    _moveTarget = -1;
+                    ArriveAt(to, 0.15f + 0.3f * Mathf.Abs(Positions[to].Level - from.Level));
+                }
+                UpdateView(dt);
+                return;
+            }
+
+            // ---- position menu
+            if (kb.mKey.wasPressedThisFrame) MenuOpen = !MenuOpen;
+            if (MenuOpen)
+            {
+                if (kb.escapeKey.wasPressedThisFrame) MenuOpen = false;
+                for (int i = 0; i < Mathf.Min(10, Positions.Count); i++)
+                {
+                    var key = kb[i == 9 ? Key.Digit0 : Key.Digit1 + i];
+                    if (key.wasPressedThisFrame) { StartMove(i); break; }
+                }
+                UpdateView(dt);
+                return;
+            }
 
             if (kb.escapeKey.wasPressedThisFrame) LockCursor(false);
             if (Cursor.lockState != CursorLockMode.Locked)
@@ -154,6 +192,29 @@ namespace SPR.Game
             }
 
             UpdateView(dt);
+        }
+
+        void StartMove(int i)
+        {
+            MenuOpen = false;
+            if (i == PositionIndex) return;
+            int levels = Mathf.Abs(Positions[i].Level - Positions[PositionIndex].Level);
+            _moveDuration = 2f + 3f * levels;   // packing up, climbing, setting up again
+            _moveUntil = Time.time + _moveDuration;
+            _moveTarget = i;
+            _rmb = _welded = false;
+        }
+
+        void ArriveAt(int i, float exertion)
+        {
+            PositionIndex = i;
+            var p = Positions[i];
+            Rifle.SetPosition(p, exertion);
+            _headYaw = Rifle.BaseYaw;
+            _headPitch = Rifle.BasePitch;
+            _lean = Vector3.zero;
+            _rmb = _welded = false;
+            Say($"{p.Name}: {p.SupportLabel()}." + (exertion > 0.2f ? " Breathing hard from the climb." : ""), 5f);
         }
 
         void CaptureHeadRelative()
@@ -236,8 +297,8 @@ namespace SPR.Game
             Vector3 origin = Cam.transform.position, dir = Cam.transform.forward;
             if (Physics.Raycast(origin, dir, out RaycastHit hit, 2500f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                float r = Mathf.Round(hit.distance + Random.Range(-0.6f, 0.6f));
-                Say($"LRF: {r:F0} m", 5f);
+                float m = hit.distance + Random.Range(-0.5f, 0.5f);
+                Say($"LRF: {m / 0.9144f:F0} yd  ({m:F0} m)", 5f);
             }
             else Say("LRF: ---- (no return)", 3f);
         }
@@ -252,7 +313,7 @@ namespace SPR.Game
             string v = Mathf.Abs(r.UpMil) < 0.05f ? "on elevation" : $"{Mathf.Abs(r.UpMil):F1} mil {(r.UpMil > 0 ? "high" : "low")}";
             string h = Mathf.Abs(r.RightMil) < 0.05f ? "on windage" : $"{Mathf.Abs(r.RightMil):F1} mil {(r.RightMil > 0 ? "right" : "left")}";
             string what = r.HitSteel ? $"HIT {r.TargetName}" : "miss";
-            LastShot = $"Shot {r.Number}: {what}. {r.RangeM:F0} m, impact {v}, {h} of where the reticle was. " +
+            LastShot = $"Shot {r.Number}: {what}. {r.RangeM / 0.9144f:F0} yd, impact {v}, {h} of where the reticle was. " +
                        $"Dialed {r.DialElev:F1} up / {r.DialWind:F1} wind. TOF {r.TimeOfFlight:F2} s.";
         }
     }

@@ -17,7 +17,12 @@ Goal: prove the core feel. Greybox art, one range.
 
 Built (needs first run on Nick's PC):
 - Unity 6.7 / HDRP project, packages installed automatically on first open
-- Range from 100 m to 1,000 m: steel plates that ring/swing when hit, distance boards, berm, wind flags
+- Range map: three-deck shipping-container tower with 10 selectable shooting positions (bipod, table,
+  barricade, tripod, firing port, roof), move time between positions, and exertion after climbing
+- Steel from 100 to 1,100 yd in the open, in and on vehicles, and in a container shed, with distance boards,
+  a berm, and wind flags. Steel flashes and swings when hit
+- Sound at the speed of sound: report, steel ring and impact thud reach the shooter (and downrange listeners)
+  after distance / c. Placeholder sounds are synthesised in code
 - Gusting wind that swings direction; the flags show it
 - Rifle on a bipod, scope with FFP mil tree reticle, 7-35x magnification, elevation/windage turrets
   (0.1 mil clicks, zero stop, re-indexing), parallax knob

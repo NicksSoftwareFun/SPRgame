@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SPR.Game
@@ -6,6 +7,15 @@ namespace SPR.Game
     public static class Prim
     {
         static Shader _lit, _unlit;
+        static readonly Dictionary<(Color, float, float), Material> _litCache = new Dictionary<(Color, float, float), Material>();
+
+        /// <summary>Shared material per colour (use for static greybox parts).</summary>
+        public static Material LitShared(Color c, float smoothness = 0.25f, float metallic = 0f)
+        {
+            var key = (c, smoothness, metallic);
+            if (!_litCache.TryGetValue(key, out var m) || m == null) _litCache[key] = m = Lit(c, smoothness, metallic);
+            return m;
+        }
 
         public static Material Lit(Color c, float smoothness = 0.25f, float metallic = 0f)
         {
@@ -76,7 +86,7 @@ namespace SPR.Game
             go.transform.localPosition = localPos;
             go.transform.localRotation = localRot ?? Quaternion.identity;
             go.transform.localScale = scale;
-            go.GetComponent<Renderer>().sharedMaterial = Lit(c);
+            go.GetComponent<Renderer>().sharedMaterial = LitShared(c);
             if (!collider) Object.Destroy(go.GetComponent<Collider>());
             return go;
         }
