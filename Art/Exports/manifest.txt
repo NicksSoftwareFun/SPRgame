@@ -1,0 +1,131 @@
+MK12_SPR	34206 tris
+    Barrel
+    Handguard
+    LowerReceiver
+    Magazine
+    Safety
+    Trigger
+    Socket_BipodMount
+    Socket_Cheek
+    Socket_EjectionPort
+    Socket_Grip
+    Socket_MagWell
+    Socket_Muzzle
+    Socket_OpticRail
+    Socket_RearBag
+    Socket_Shoulder
+    Socket_SuppressorMount
+    Stock
+    ButtPad
+    CheekRiser
+    UpperReceiver
+    BoltCarrier
+    ChargingHandle
+    DustCover
+MRGG_A	25102 tris
+    LowerReceiver
+    Magazine
+    Safety
+    Trigger
+    Socket_BipodMount
+    Socket_Cheek
+    Socket_EjectionPort
+    Socket_Grip
+    Socket_MagWell
+    Socket_Muzzle
+    Socket_OpticRail
+    Socket_RearBag
+    Socket_Shoulder
+    Socket_SuppressorMount
+    Stock
+    UpperReceiver
+    Barrel
+    BarrelLockBolts
+    BoltCarrier
+    ChargingHandle
+    DustCover
+HIT_PRO	19398 tris
+    Action
+    Bolt
+    Chassis
+    Magazine
+    MagRelease
+    Stock
+    ButtPad
+    CheekRiser
+    Trigger
+    Socket_BipodMount
+    Socket_BoltHandle
+    Socket_Cheek
+    Socket_EjectionPort
+    Socket_Grip
+    Socket_MagWell
+    Socket_Muzzle
+    Socket_OpticRail
+    Socket_RearBag
+    Socket_Shoulder
+    Socket_SuppressorMount
+ATACR_7-35x56	13618 tris
+    Body
+    Knob_Parallax
+    Ring_Diopter
+    Ring_Magnification
+    Turret_Elevation
+    Turret_Windage
+    Socket_Eyepiece
+    Socket_MountCenter
+    Socket_Objective
+NX8_2.5-20x50	14874 tris
+    Body
+    Knob_Parallax
+    Ring_Diopter
+    Ring_Magnification
+    Turret_Elevation
+    Turret_Windage
+    Socket_Eyepiece
+    Socket_MountCenter
+    Socket_Objective
+Mark4_3.5-10x40	14458 tris
+    Body
+    Knob_Parallax
+    Ring_Diopter
+    Ring_Magnification
+    Turret_Elevation
+    Turret_Windage
+    Socket_Eyepiece
+    Socket_MountCenter
+    Socket_Objective
+Mount_30mm_1.50in	3540 tris
+    Mount
+    Socket_ScopeAxis
+Mount_34mm_1.50in	3540 tris
+    Mount
+    Socket_ScopeAxis
+Mount_34mm_1.35in	3540 tris
+    Mount
+    Socket_ScopeAxis
+Bipod_SBRM	6560 tris
+    Clamp
+    Swivel
+    Leg_L
+    LegExt_L
+    Leg_R
+    LegExt_R
+    Socket_Top
+RearBag_Squeeze	3020 tris
+    RearBag
+    Socket_StockRest
+Tripod_Carbon	9100 tris
+    Apex
+    Head_Pan
+    Head_Tilt
+    Leg_1
+    Leg_1_Mid
+    Leg_1_Low
+    Leg_2
+    Leg_2_Mid
+    Leg_2_Low
+    Leg_3
+    Leg_3_Mid
+    Leg_3_Low
+    Socket_Clamp
