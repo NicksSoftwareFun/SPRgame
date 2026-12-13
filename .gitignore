@@ -1,0 +1,11 @@
+# Build output
+build/
+out/
+# Unreal Engine (for when the project is added)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.sln
+.vs/
+.idea/

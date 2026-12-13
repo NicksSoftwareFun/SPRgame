@@ -4,7 +4,7 @@ A realistic, scenario-based precision rifle defense shooter. You hold a position
 precision rifle and competition gear, read the wind, range your targets, dial your turrets, and make
 hits while the world around you reacts to every shot.
 
-Status: **design phase**. No engine project yet.
+Status: **design phase** plus the ballistics core ([Source/SPRBallistics](Source/SPRBallistics/README.md)). No Unreal project yet.
 
 ## Documents
 
