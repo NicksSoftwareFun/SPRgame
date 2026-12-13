@@ -29,3 +29,6 @@ sysinfo.txt
 # .NET test project output
 Tests/**/bin/
 Tests/**/obj/
+# Blender build scratch
+Art/Blender/**/__pycache__/
+*.blend1
