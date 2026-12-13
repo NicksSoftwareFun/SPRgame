@@ -1,0 +1,16 @@
+{
+    "name": "SPR.Game.Editor",
+    "rootNamespace": "SPR.EditorTools",
+    "references": ["SPR.Game"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": ["SPR_INPUT_SYSTEM"],
+    "versionDefines": [
+        { "name": "com.unity.inputsystem", "expression": "1.0.0", "define": "SPR_INPUT_SYSTEM" }
+    ],
+    "noEngineReferences": false
+}

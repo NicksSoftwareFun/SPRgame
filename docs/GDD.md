@@ -3,7 +3,7 @@
 Working title: **SPR** (placeholder)
 Genre: realistic precision-rifle shooter, scenario-based, sometimes wave defense
 Platform target: PC (Windows) first, mouse and keyboard first
-Engine: Unreal Engine 5 (see [TECH_PLAN.md](TECH_PLAN.md))
+Engine: Unity 6.7 LTS with HDRP (see [TECH_PLAN.md](TECH_PLAN.md))
 
 ---
 

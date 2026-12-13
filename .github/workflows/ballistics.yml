@@ -1,17 +1,15 @@
 name: Ballistics core
 on:
   push:
-    paths: ["Source/SPRBallistics/**", ".github/workflows/ballistics.yml"]
+    paths: ["Assets/SPR/Ballistics/**", "Tests/Ballistics.Tests/**", ".github/workflows/ballistics.yml"]
   pull_request:
-    paths: ["Source/SPRBallistics/**", ".github/workflows/ballistics.yml"]
+    paths: ["Assets/SPR/Ballistics/**", "Tests/Ballistics.Tests/**", ".github/workflows/ballistics.yml"]
 jobs:
   test:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S Source/SPRBallistics -B build -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build build --config Release
-      - run: ctest --test-dir build -C Release --output-on-failure
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet run --project Tests/Ballistics.Tests
